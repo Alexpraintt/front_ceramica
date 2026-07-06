@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Usuarios</h2>
+    <p class="page-subtitle">Gestión de accesos al sistema</p>
+  </div>
+  <button class="btn-primary" (click)="abrirModal()">
+    <mat-icon>person_add</mat-icon> Nuevo Usuario
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <mat-icon class="card-icon">manage_accounts</mat-icon>
+    <span>Usuarios del Sistema</span>
+    <span class="badge">{{ usuarios().length }}</span>
+  </div>
+
+  <table mat-table [dataSource]="usuarios()" class="ceramix-table">
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre Completo</th>
+      <td mat-cell *matCellDef="let u">
+        <div class="user-cell">
+          <div class="user-avatar">{{ iniciales(u) }}</div>
+          <div>
+            <strong class="item-name">{{ u.nombres }} {{ u.apellidos }}</strong>
+            <div class="correo-text">{{ u.correo }}</div>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="rol">
+      <th mat-header-cell *matHeaderCellDef>Rol</th>
+      <td mat-cell *matCellDef="let u">
+        @if (u.rol) {
+          <span class="rol-badge">
+            <mat-icon class="rol-icon">shield</mat-icon>
+            {{ u.rol.nombre }}
+          </span>
+        } @else {
+          <span class="no-rol">Sin rol asignado</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let u">
+        @if (u.estado) {
+          <span class="status-badge status-badge--active"><span class="status-dot"></span>Activo</span>
+        } @else {
+          <span class="status-badge status-badge--inactive"><span class="status-dot"></span>Inactivo</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let u">
+        <button class="action-btn action-btn--delete" (click)="eliminar(u.idUsuario!)" title="Eliminar">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnas;" class="table-row"></tr>
+  </table>
+
+  @if (usuarios().length === 0) {
+    <div class="empty-state">
+      <mat-icon>manage_accounts</mat-icon>
+      <p>No hay usuarios registrados</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Clientes</h2>
+    <p class="page-subtitle">Gestiona la cartera de clientes</p>
+  </div>
+  <button class="btn-primary" (click)="abrirModal()">
+    <mat-icon>person_add</mat-icon> Nuevo Cliente
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <mat-icon class="card-icon">people</mat-icon>
+    <span>Lista de Clientes</span>
+    <span class="badge">{{ clientes().length }}</span>
+  </div>
+
+  <table mat-table [dataSource]="clientes()" class="ceramix-table">
+
+    <ng-container matColumnDef="tipo">
+      <th mat-header-cell *matHeaderCellDef>Tipo</th>
+      <td mat-cell *matCellDef="let c">
+        @if (c.tipoCliente === 'EMPRESA') {
+          <span class="tipo-badge tipo-empresa">Empresa</span>
+        } @else {
+          <span class="tipo-badge tipo-persona">Persona</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="documento">
+      <th mat-header-cell *matHeaderCellDef>Documento</th>
+      <td mat-cell *matCellDef="let c"><span class="id-badge">{{ c.documento }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre / Razón Social</th>
+      <td mat-cell *matCellDef="let c"><strong class="item-name">{{ nombreCompleto(c) }}</strong></td>
+    </ng-container>
+
+    <ng-container matColumnDef="contacto">
+      <th mat-header-cell *matHeaderCellDef>Contacto</th>
+      <td mat-cell *matCellDef="let c">
+        <span class="description-text">{{ c.telefono ?? '—' }}</span>
+        @if (c.correo) { <br><span class="description-text small">{{ c.correo }}</span> }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let c">
+        @if (c.estado) {
+          <span class="status-badge status-badge--active"><span class="status-dot"></span>Activo</span>
+        } @else {
+          <span class="status-badge status-badge--inactive"><span class="status-dot"></span>Inactivo</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let c">
+        <div class="action-buttons">
+          <button class="action-btn action-btn--edit" (click)="abrirModal(c)" title="Editar"><mat-icon>edit</mat-icon></button>
+          <button class="action-btn action-btn--delete" (click)="eliminar(c.idCliente!)" title="Eliminar"><mat-icon>delete_outline</mat-icon></button>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnas;" class="table-row"></tr>
+  </table>
+
+  @if (clientes().length === 0) {
+    <div class="empty-state">
+      <mat-icon>people</mat-icon>
+      <p>No hay clientes registrados</p>
+      <button class="btn-primary" (click)="abrirModal()">Agregar primer cliente</button>
+    </div>
+  }
+</div>

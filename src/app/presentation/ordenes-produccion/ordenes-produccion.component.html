@@ -1,0 +1,67 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Órdenes de Producción</h2>
+    <p class="page-subtitle">Planificación y control de producción</p>
+  </div>
+  <button class="btn-primary" (click)="abrirModal()">
+    <mat-icon>add</mat-icon> Nueva Orden
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <mat-icon class="card-icon">factory</mat-icon>
+    <span>Órdenes de Producción</span>
+    <span class="badge">{{ ordenes().length }}</span>
+  </div>
+
+  <table mat-table [dataSource]="ordenes()" class="ceramix-table">
+
+    <ng-container matColumnDef="codigo">
+      <th mat-header-cell *matHeaderCellDef>Código</th>
+      <td mat-cell *matCellDef="let o"><span class="id-badge">{{ o.codigoOrden }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="fechaInicio">
+      <th mat-header-cell *matHeaderCellDef>Fecha Inicio</th>
+      <td mat-cell *matCellDef="let o"><span class="description-text">{{ o.fechaInicio ?? '—' }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="fechaFin">
+      <th mat-header-cell *matHeaderCellDef>Fecha Fin</th>
+      <td mat-cell *matCellDef="let o"><span class="description-text">{{ o.fechaFin ?? '—' }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let o">
+        <span class="estado-badge" [ngClass]="estadoColors[o.estado]">{{ estadoLabels[o.estado] }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="observacion">
+      <th mat-header-cell *matHeaderCellDef>Observación</th>
+      <td mat-cell *matCellDef="let o"><span class="description-text">{{ o.observacion ?? '—' }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let o">
+        <div class="action-buttons">
+          <button class="action-btn action-btn--edit" (click)="abrirModal(o)"><mat-icon>edit</mat-icon></button>
+          <button class="action-btn action-btn--delete" (click)="eliminar(o.idOrden!)"><mat-icon>delete_outline</mat-icon></button>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnas;" class="table-row"></tr>
+  </table>
+
+  @if (ordenes().length === 0) {
+    <div class="empty-state">
+      <mat-icon>factory</mat-icon>
+      <p>No hay órdenes de producción</p>
+    </div>
+  }
+</div>

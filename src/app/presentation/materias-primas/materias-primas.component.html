@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Materias Primas</h2>
+    <p class="page-subtitle">Control de stock de insumos</p>
+  </div>
+  <button class="btn-primary" (click)="abrirModal()">
+    <mat-icon>add</mat-icon> Nueva Materia Prima
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <mat-icon class="card-icon">science</mat-icon>
+    <span>Inventario de Materias Primas</span>
+    <span class="badge">{{ materias().length }}</span>
+  </div>
+
+  <table mat-table [dataSource]="materias()" class="ceramix-table">
+
+    <ng-container matColumnDef="codigo">
+      <th mat-header-cell *matHeaderCellDef>Código</th>
+      <td mat-cell *matCellDef="let m"><span class="id-badge">{{ m.codigo }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let m"><strong class="item-name">{{ m.nombre }}</strong></td>
+    </ng-container>
+
+    <ng-container matColumnDef="stockActual">
+      <th mat-header-cell *matHeaderCellDef>Stock Actual</th>
+      <td mat-cell *matCellDef="let m">
+        @if ((m.stockActual ?? 0) <= (m.stockMinimo ?? 0)) {
+          <span class="stock-badge stock-badge--low">{{ m.stockActual ?? 0 }} ⚠</span>
+        } @else {
+          <span class="stock-badge stock-badge--ok">{{ m.stockActual ?? 0 }}</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="stockMinimo">
+      <th mat-header-cell *matHeaderCellDef>Stock Mínimo</th>
+      <td mat-cell *matCellDef="let m"><span class="description-text">{{ m.stockMinimo ?? 0 }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let m">
+        @if (m.estado) {
+          <span class="status-badge status-badge--active"><span class="status-dot"></span>Activo</span>
+        } @else {
+          <span class="status-badge status-badge--inactive"><span class="status-dot"></span>Inactivo</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let m">
+        <div class="action-buttons">
+          <button class="action-btn action-btn--edit" (click)="abrirModal(m)"><mat-icon>edit</mat-icon></button>
+          <button class="action-btn action-btn--delete" (click)="eliminar(m.idMateriaPrima!)"><mat-icon>delete_outline</mat-icon></button>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnas;" class="table-row"></tr>
+  </table>
+
+  @if (materias().length === 0) {
+    <div class="empty-state">
+      <mat-icon>science</mat-icon>
+      <p>No hay materias primas registradas</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,30 @@
+.detalle-layout { display:flex; flex-direction:column; gap:16px; min-width:580px; padding:0; }
+.detalle-header { display:flex; justify-content:space-between; align-items:flex-start; padding:20px 24px 0; }
+.detalle-title { margin:0 0 8px; font-size:20px; font-weight:700; color:#1a2a3a; display:flex; align-items:center; gap:10px; }
+.id-badge { background:#e8f0fe; color:#004b87; font-size:13px; font-weight:700; padding:3px 10px; border-radius:6px; }
+.close-btn { background:none; border:none; cursor:pointer; color:#7a8fa6; border-radius:8px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.close-btn:hover { background:#f0f4f8; color:#333; }
+.estado-badge { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+.estado-pendiente { background:#fff3e0; color:#e65100; }
+.estado-pagada    { background:#e8f5e9; color:#2e7d32; }
+.estado-anulada   { background:#ffebee; color:#c62828; }
+
+.info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:0 24px; }
+.info-item { display:flex; flex-direction:column; gap:2px; }
+.info-label { font-size:11px; font-weight:700; color:#7a8fa6; text-transform:uppercase; letter-spacing:.8px; }
+.info-value { font-size:14px; font-weight:600; color:#1a2a3a; }
+.info-sub   { font-size:12px; color:#7a8fa6; }
+
+.productos-section { padding:0 24px; }
+.section-label { font-size:12px; font-weight:700; color:#7a8fa6; text-transform:uppercase; letter-spacing:.8px; margin-bottom:10px; }
+.cargando { text-align:center; color:#7a8fa6; padding:20px; }
+.detalle-table { width:100%; }
+.detalle-table th { background:#f8fafc; color:#7a8fa6; font-size:11px; font-weight:700; text-transform:uppercase; border-bottom:1px solid #f0f4f8; }
+.detalle-table td { border-bottom:1px solid #f8fafc; padding:10px 12px; font-size:13px; }
+.cod-text { color:#7a8fa6; font-size:11px; }
+
+.totales-section { margin:0 24px; padding:12px 16px; background:#f8fafc; border-radius:10px; display:flex; flex-direction:column; gap:6px; }
+.total-row { display:flex; justify-content:space-between; font-size:14px; color:#555; }
+.total-final { font-size:18px; font-weight:700; color:#004b87; padding-top:8px; border-top:1px solid #e2e8f0; margin-top:4px; }
+
+.detalle-footer { padding:12px 24px 20px; display:flex; justify-content:flex-end; }

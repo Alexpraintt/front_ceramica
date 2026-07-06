@@ -1,0 +1,80 @@
+<div class="detalle-layout">
+
+  <div class="detalle-header">
+    <div>
+      <h2 class="detalle-title">Detalle de Venta <span class="id-badge">#{{ venta.idVenta }}</span></h2>
+      <span class="estado-badge" [ngClass]="estadoClases[venta.estado]">{{ estadoLabels[venta.estado] }}</span>
+    </div>
+    <button class="close-btn" (click)="dialogRef.close()"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <!-- Info cabecera -->
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-label">Cliente</span>
+      <span class="info-value">{{ nombreCliente() }}</span>
+      <span class="info-sub">{{ venta.cliente?.documento }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Vendedor</span>
+      <span class="info-value">{{ venta.usuario?.nombres }} {{ venta.usuario?.apellidos }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Fecha</span>
+      <span class="info-value">{{ venta.fechaVenta ? (venta.fechaVenta | date:'dd/MM/yyyy HH:mm') : '—' }}</span>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Detalles productos -->
+  <div class="productos-section">
+    <div class="section-label">Productos</div>
+
+    @if (cargando) {
+      <div class="cargando">Cargando detalles...</div>
+    } @else if (detalles.length === 0) {
+      <div class="cargando">Sin detalles registrados</div>
+    } @else {
+      <table mat-table [dataSource]="detalles" class="detalle-table">
+
+        <ng-container matColumnDef="producto">
+          <th mat-header-cell *matHeaderCellDef>Producto</th>
+          <td mat-cell *matCellDef="let d">
+            <strong>{{ d.producto?.nombre }}</strong>
+            <div class="cod-text">{{ d.producto?.codigo }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef>Cant.</th>
+          <td mat-cell *matCellDef="let d">{{ d.cantidad }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="precioUnitario">
+          <th mat-header-cell *matHeaderCellDef>P. Unit.</th>
+          <td mat-cell *matCellDef="let d">S/ {{ d.precioUnitario | number:'1.2-2' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="subtotal">
+          <th mat-header-cell *matHeaderCellDef>Subtotal</th>
+          <td mat-cell *matCellDef="let d"><strong>S/ {{ d.subtotal | number:'1.2-2' }}</strong></td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+      </table>
+    }
+  </div>
+
+  <!-- Totales -->
+  <div class="totales-section">
+    <div class="total-row"><span>Subtotal</span><span>S/ {{ venta.subtotal | number:'1.2-2' }}</span></div>
+    <div class="total-row"><span>IGV (18%)</span><span>S/ {{ venta.igv | number:'1.2-2' }}</span></div>
+    <div class="total-row total-final"><span>TOTAL</span><span>S/ {{ venta.total | number:'1.2-2' }}</span></div>
+  </div>
+
+  <div class="detalle-footer">
+    <button mat-raised-button (click)="dialogRef.close()" style="background:#004b87; color:#fff;">Cerrar</button>
+  </div>
+</div>

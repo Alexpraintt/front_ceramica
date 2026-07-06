@@ -1,0 +1,149 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Ventas</h2>
+    <p class="page-subtitle">Registro y seguimiento de ventas</p>
+  </div>
+  <button class="btn-primary" (click)="nuevaVenta()">
+    <mat-icon>add_shopping_cart</mat-icon> Nueva Venta
+  </button>
+</div>
+
+<!-- Resumen cards -->
+<div class="summary-row">
+  <div class="summary-card">
+    <div class="summary-icon" style="background:#e3f2fd; color:#0277bd">
+      <mat-icon>receipt_long</mat-icon>
+    </div>
+    <div>
+      <div class="summary-value">{{ ventas().length }}</div>
+      <div class="summary-label">Total Ventas</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon" style="background:#fff3e0; color:#e65100">
+      <mat-icon>pending</mat-icon>
+    </div>
+    <div>
+      <div class="summary-value">{{ ventasPorEstado('PENDIENTE') }}</div>
+      <div class="summary-label">Pendientes</div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-icon" style="background:#e8f5e9; color:#2e7d32">
+      <mat-icon>check_circle</mat-icon>
+    </div>
+    <div>
+      <div class="summary-value">{{ ventasPorEstado('PAGADA') }}</div>
+      <div class="summary-label">Pagadas</div>
+    </div>
+  </div>
+  <div class="summary-card highlight">
+    <div class="summary-icon" style="background:#fff8e1; color:#ff6b00">
+      <mat-icon>payments</mat-icon>
+    </div>
+    <div>
+      <div class="summary-value">S/ {{ totalVentas() | number:'1.2-2' }}</div>
+      <div class="summary-label">Total Facturado</div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla -->
+<div class="card">
+  <div class="card-header">
+    <mat-icon class="card-icon">point_of_sale</mat-icon>
+    <span>Registro de Ventas</span>
+    <span class="badge">{{ ventas().length }}</span>
+  </div>
+
+  <table mat-table [dataSource]="ventas()" class="ceramix-table">
+
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>#</th>
+      <td mat-cell *matCellDef="let v"><span class="id-badge">#{{ v.idVenta }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="fecha">
+      <th mat-header-cell *matHeaderCellDef>Fecha</th>
+      <td mat-cell *matCellDef="let v">
+        <span class="fecha-text">{{ v.fechaVenta ? (v.fechaVenta | date:'dd/MM/yyyy HH:mm') : '—' }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="cliente">
+      <th mat-header-cell *matHeaderCellDef>Cliente</th>
+      <td mat-cell *matCellDef="let v">
+        <strong class="item-name">
+          {{ v.cliente?.razonSocial || ((v.cliente?.nombres || '') + ' ' + (v.cliente?.apellidos || '')) || '—' }}
+        </strong>
+        <div class="sub-text">{{ v.cliente?.documento }}</div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="usuario">
+      <th mat-header-cell *matHeaderCellDef>Vendedor</th>
+      <td mat-cell *matCellDef="let v">
+        <span class="description-text">{{ v.usuario?.nombres }} {{ v.usuario?.apellidos }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="subtotal">
+      <th mat-header-cell *matHeaderCellDef>Subtotal</th>
+      <td mat-cell *matCellDef="let v"><span class="monto">S/ {{ v.subtotal | number:'1.2-2' }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="igv">
+      <th mat-header-cell *matHeaderCellDef>IGV (18%)</th>
+      <td mat-cell *matCellDef="let v"><span class="monto-igv">S/ {{ v.igv | number:'1.2-2' }}</span></td>
+    </ng-container>
+
+    <ng-container matColumnDef="total">
+      <th mat-header-cell *matHeaderCellDef>Total</th>
+      <td mat-cell *matCellDef="let v"><strong class="monto-total">S/ {{ v.total | number:'1.2-2' }}</strong></td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let v">
+        <span class="estado-badge" [ngClass]="estadoClases[v.estado]">
+          {{ estadoLabels[v.estado] }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let v">
+        <div class="action-buttons">
+          <button class="action-btn action-btn--view" (click)="verDetalle(v)" matTooltip="Ver detalle">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          @if (v.estado === 'PENDIENTE') {
+            <button class="action-btn action-btn--pay" (click)="cambiarEstado(v, 'PAGADA')" matTooltip="Marcar como pagada">
+              <mat-icon>check_circle</mat-icon>
+            </button>
+            <button class="action-btn action-btn--cancel" (click)="cambiarEstado(v, 'ANULADA')" matTooltip="Anular venta">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          }
+          @if (v.estado === 'ANULADA') {
+            <button class="action-btn action-btn--delete" (click)="eliminar(v.idVenta!)" matTooltip="Eliminar">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          }
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let row; columns: columnas;" class="table-row"></tr>
+  </table>
+
+  @if (ventas().length === 0) {
+    <div class="empty-state">
+      <mat-icon>point_of_sale</mat-icon>
+      <p>No hay ventas registradas</p>
+      <button class="btn-primary" (click)="nuevaVenta()">Registrar primera venta</button>
+    </div>
+  }
+</div>

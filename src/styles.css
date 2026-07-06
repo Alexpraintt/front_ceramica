@@ -1,1 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+/* Angular Material pre-built theme */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+/* Global reset */
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f0f4f8;
+  color: #333333;
+}
+
+/* Fix para mat-sidenav-container */
+mat-sidenav-container, .mat-sidenav-container {
+  height: 100vh !important;
+}

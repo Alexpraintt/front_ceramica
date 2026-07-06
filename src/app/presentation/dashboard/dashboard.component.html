@@ -1,0 +1,163 @@
+<div class="dashboard">
+
+  <!-- ══════════════════════════ HERO HEADER ══════════════════════════ -->
+  <div class="hero-header">
+    <div class="hero-left">
+      <div class="greeting-badge">
+        <mat-icon class="greeting-icon">waving_hand</mat-icon>
+      </div>
+      <div>
+        <h1 class="greeting-text">{{ saludoDelDia() }}, <span class="name-highlight">Administrador</span></h1>
+        <div class="date-time-row">
+          <mat-icon class="dt-icon">calendar_today</mat-icon>
+          <span class="date-text">{{ fechaActual() }}</span>
+          <span class="separator">•</span>
+          <mat-icon class="dt-icon">schedule</mat-icon>
+          <span class="time-text">{{ horaActual() }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="company-badge">
+        <mat-icon class="company-icon">layers</mat-icon>
+        <div>
+          <div class="company-name">CERAMIX ERP</div>
+          <div class="company-sub">Sistema de Gestión Empresarial</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════ KPI CARDS ══════════════════════════ -->
+  <div class="kpi-grid">
+    @for (kpi of kpis(); track kpi.key) {
+      <div class="kpi-card" [style.--accent]="kpi.color" [style.--bg]="kpi.bg">
+        <div class="kpi-top">
+          <div class="kpi-icon-wrap" [style.background]="kpi.bg">
+            <mat-icon [style.color]="kpi.color">{{ kpi.icon }}</mat-icon>
+          </div>
+          <div class="kpi-trend" [class.trend-up]="kpi.trend > 0" [class.trend-down]="kpi.trend < 0">
+            <mat-icon>{{ kpi.trend >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ kpi.trend > 0 ? '+' : '' }}{{ kpi.trend }}%
+          </div>
+        </div>
+        <div class="kpi-value">{{ formatValue(kpi) }}</div>
+        <div class="kpi-title">{{ kpi.title }}</div>
+        <div class="kpi-sparkline">
+          @for (v of kpi.sparkline; track $index) {
+            <div class="spark-bar"
+              [style.height.%]="(v / maxSpark(kpi.sparkline)) * 100"
+              [style.background]="kpi.color">
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ══════════════════════════ ALERTAS ══════════════════════════ -->
+  @if (alertas().length > 0) {
+    <div class="alertas-row">
+      @for (a of alertas(); track $index) {
+        <div class="alerta-chip" [ngClass]="'alerta-' + a.tipo">
+          <mat-icon>{{ a.icono }}</mat-icon>
+          <span>{{ a.mensaje }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ══════════════════════════ GRÁFICOS + ACTIVIDAD ══════════════════════════ -->
+  <div class="charts-row">
+
+    <!-- Ventas por mes -->
+    <div class="chart-card chart-wide">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <div class="chart-dot" style="background:#3b82f6"></div>
+          <span class="chart-title">Ventas por Mes</span>
+        </div>
+        <span class="chart-badge">Últimos 6 meses</span>
+      </div>
+      <div class="chart-area">
+        <canvas #ventasChart></canvas>
+      </div>
+    </div>
+
+    <!-- Estado producción donut -->
+    <div class="chart-card chart-small">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <div class="chart-dot" style="background:#f59e0b"></div>
+          <span class="chart-title">Estado de Producción</span>
+        </div>
+      </div>
+      <div class="chart-area chart-area--donut">
+        <canvas #donutChart></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════ BARRAS + ACTIVIDAD ══════════════════════════ -->
+  <div class="bottom-row">
+
+    <!-- Top productos por stock -->
+    <div class="chart-card bottom-card">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <div class="chart-dot" style="background:#10b981"></div>
+          <span class="chart-title">Stock por Producto (Top 5)</span>
+        </div>
+      </div>
+      <div class="chart-area chart-area--barras">
+        <canvas #barrasChart></canvas>
+      </div>
+    </div>
+
+    <!-- Actividad reciente -->
+    <div class="activity-card bottom-card">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <div class="chart-dot" style="background:#8b5cf6"></div>
+          <span class="chart-title">Actividad Reciente</span>
+        </div>
+      </div>
+      <div class="activity-list">
+        @for (item of actividad(); track $index) {
+          <div class="activity-item">
+            <div class="activity-icon" [style.background]="item.bg" [style.color]="item.color">
+              <mat-icon>{{ item.icono }}</mat-icon>
+            </div>
+            <div class="activity-info">
+              <span class="activity-text">{{ item.texto }}</span>
+              <span class="activity-time">{{ item.hora }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="quick-card bottom-card">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <div class="chart-dot" style="background:#ef4444"></div>
+          <span class="chart-title">Accesos Rápidos</span>
+        </div>
+      </div>
+      <div class="quick-grid">
+        @for (a of accesos; track a.route) {
+          <a class="quick-item" [routerLink]="a.route" [style.--qcolor]="a.color">
+            <div class="quick-icon" [style.background]="a.color + '18'" [style.color]="a.color">
+              <mat-icon>{{ a.icon }}</mat-icon>
+            </div>
+            <span class="quick-label">{{ a.label }}</span>
+          </a>
+        }
+      </div>
+    </div>
+
+  </div>
+
+</div>
